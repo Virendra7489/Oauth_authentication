@@ -2,8 +2,6 @@ const express = require('express');
 const User = require('../mongoDB/schema');
 const bcrypt = require('bcrypt');
 const ejs = require('ejs');
-const jwt = require('jsonwebtoken');
-
 const saltRound = 10;
 //Signup
 const signup = async function(req ,res) {
@@ -26,12 +24,6 @@ const signup = async function(req ,res) {
      const hashPassword = await bcrypt.hash(password,saltRound);
 
      const user = new User({username , email ,password:hashPassword});
-     const jwt = require('jsonwebtoken');
-      const token = jwt.sign(
-  {user}, 
-  process.env.JWT_SECRET, 
-  {expiresIn: '1d'}
-);
 user.save();
       req.session.userId = user.id;
       req.session.username = user.username;
@@ -74,11 +66,7 @@ user.save();
 
 
       const  match = await bcrypt.compare(password,user.password);
-      const token = jwt.sign(
-  {user}, 
-  process.env.JWT_SECRET, 
-  {expiresIn:'1d'} 
-);
+     
 
       if(match){
         res.render('welcom',res.render('welcom' ,{username:user.username}));

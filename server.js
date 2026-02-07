@@ -17,8 +17,8 @@ const  user  = 0;
 
 const PORT = process.env.PORT || 3000;
 
-connectDB();
-
+connectDB(); 
+ 
 
 
 app.use(express.json());
@@ -29,7 +29,7 @@ app.set('view engine' , 'ejs');
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
-  saveUninitialized: true ,
+  saveUninitialized: false, 
   cookie: { 
     secure: false,           
     maxAge: 3600000         
@@ -39,7 +39,7 @@ app.use(session({
  
  app.use(passport.initialize());
 app.use(passport.session());
-
+ 
 
 
 passport.use(new GoogleStrategy({
@@ -75,7 +75,9 @@ app.get('/auth/google',
 // Google Redirects here after user logs in
 app.get('/auth/callback', 
   passport.authenticate('google', { failureRedirect: '/login' }),
-  (req, res) => {
+   (req, res) => {
+    const  userfound = User.find({email:req.user.emails[0].value });
+    if (!userfound) {
     const user = new User({
       username: req.user.displayName,
       email: req.user.emails[0].value,
@@ -83,7 +85,10 @@ app.get('/auth/callback',
     });
     user.save();
   console.log(req.user);
-    res.render('welcom',{username:req.user.displayName});
+    res.render('welcom',{username:req.user.displayName});}
+    else {
+      res.render('signup',{errorMessage:"User already exists !"});
+    }
   } 
 );
 
@@ -113,4 +118,4 @@ app.listen(PORT , ()=> {
     console.log(`server is running on port ${PORT}!`); 
 }) ;
 
- 
+  

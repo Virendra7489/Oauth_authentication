@@ -12,7 +12,7 @@ const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const jwt = require('jsonwebtoken');  
 const app = express();
 dotenv.config();
-const  user  = 0;
+
 
 
 const PORT = process.env.PORT || 3000;
@@ -76,8 +76,8 @@ app.get('/auth/google',
 app.get('/auth/callback', 
   passport.authenticate('google', { failureRedirect: '/login' }),
    (req, res) => {
-    const  userfound = User.find({email:req.user.emails[0].value });
-    if (!userfound) {
+    const user = User.findOne({email:req.user.emails[0].value});
+    if (!user) {
     const user = new User({
       username: req.user.displayName,
       email: req.user.emails[0].value,

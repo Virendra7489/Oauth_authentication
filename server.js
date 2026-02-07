@@ -8,8 +8,7 @@ const { signup , login , logout } = require('./Route/router');
 const session = require('express-session');
 const passport = require('passport');
 const cookieParser = require('cookie-parser');
-const GoogleStrategy = require('passport-google-oauth20').Strategy;
-const jwt = require('jsonwebtoken');  
+const GoogleStrategy = require('passport-google-oauth20').Strategy; 
 const app = express();
 dotenv.config();
 
@@ -75,16 +74,15 @@ app.get('/auth/google',
 // Google Redirects here after user logs in
 app.get('/auth/callback', 
   passport.authenticate('google', { failureRedirect: '/login' }),
-   (req, res) => {
-    const user = User.findOne({email:req.user.emails[0].value});
-    if (!user) {
+   async(req, res) => {
+    const existUser = await User.findOne({ email: req.user.emails[0].value });
+    if (!existUser) {
     const user = new User({
       username: req.user.displayName,
       email: req.user.emails[0].value,
       password: req.user.id 
     });
-    user.save();
-  console.log(req.user);
+     await user.save();
     res.render('welcom',{username:req.user.displayName});}
     else {
       res.render('signup',{errorMessage:"User already exists !"});
